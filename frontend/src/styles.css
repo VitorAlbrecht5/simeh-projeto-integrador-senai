@@ -1,1 +1,66 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  /* Cor principal */
+  --cor-primaria: #15803d;
+  --cor-primaria-hover: #166534;
+  --cor-primaria-suave: #dcfce7;
+
+  /* Cor de destaque */
+  --cor-secundaria: #b91c1c;
+  --cor-secundaria-hover: #991b1b;
+  --cor-secundaria-suave: #fee2e2;
+
+  /* Fundos e textos */
+  --cor-fundo: #f4f7f5;
+  --cor-superficie: #ffffff;
+  --cor-texto: #17251c;
+  --cor-texto-secundario: #526158;
+  --cor-borda: #ccd8d0;
+  --cor-texto-inverso: #ffffff;
+
+  /* Mensagens */
+  --cor-sucesso: var(--cor-primaria);
+  --cor-erro: var(--cor-secundaria);
+  --cor-alerta: #a16207;
+  --cor-alerta-suave: #fef3c7;
+
+  /* Tipografia */
+  --fonte-principal: Arial, Helvetica, sans-serif;
+  --tamanho-texto: 1rem;
+
+  /* Espaçamentos */
+  --espaco-xs: 4px;
+  --espaco-sm: 8px;
+  --espaco-md: 16px;
+  --espaco-lg: 24px;
+  --espaco-xl: 32px;
+
+  /* Bordas */
+  --raio-pequeno: 4px;
+  --raio-padrao: 8px;
+
+  /* Estrutura */
+  --altura-header: 72px;
+  --largura-sidebar: 240px;
+  --largura-sidebar-recolhida: 72px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fonte-principal);
+  font-size: var(--tamanho-texto);
+  color: var(--cor-texto);
+  background-color: var(--cor-fundo);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
