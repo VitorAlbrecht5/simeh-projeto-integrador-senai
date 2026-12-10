@@ -130,6 +130,12 @@
   margin-bottom: 20px;
 }
 
+.login-logo-imagem {
+  width: 60px;
+  height: 60px;
+  margin-right: var(--espaco-sm);
+}
+
 .logo-simbolo {
   width: 60px;
   height: 60px;
