@@ -1,25 +1,31 @@
 {
-  "hash": "c27f437d",
-  "configHash": "8627dabc",
-  "lockfileHash": "e2b70bbb",
-  "browserHash": "dc5a0289",
+  "hash": "16656a50",
+  "configHash": "9f9ed32a",
+  "lockfileHash": "67da6bad",
+  "browserHash": "f526beb3",
   "optimized": {
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "6465a94b",
+      "fileHash": "b0c71430",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "c0095730",
+      "fileHash": "87cc6d9d",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "108919f6",
+      "fileHash": "3a121d2f",
+      "needsInterop": false
+    },
+    "@lucide/angular": {
+      "src": "../../../../../../node_modules/@lucide/angular/fesm2022/lucide-angular.mjs",
+      "file": "@lucide_angular.js",
+      "fileHash": "1964f84d",
       "needsInterop": false
     }
   },

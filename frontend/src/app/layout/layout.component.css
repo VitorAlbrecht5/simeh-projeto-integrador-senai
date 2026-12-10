@@ -1,0 +1,317 @@
+:host {
+    display: block;
+    min-height: 100dvh;
+}
+
+.header {
+    height: var(--altura-header);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--espaco-lg);
+    background-color: var(--cor-superficie);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.logo {
+    color: var(--cor-primaria);
+    font-size: 1.5rem;
+}
+
+.perfil {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    gap: var(--espaco-md);
+    border-radius: var(--raio-padrao);
+    padding: var(--espaco-sm) var(--espaco-md);
+    transition: background-color 0.2s ease;
+}
+
+.perfil:hover {
+    background-color: var(--cor-primaria-suave);
+}
+
+.perfil-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.perfil-foto {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+}
+
+.perfil-info {
+    display: flex;
+    flex-direction: column;
+    margin-left: var(--espaco-sm);
+}
+
+.perfil span {
+    font-size: 0.9rem;
+}
+
+.perfil small {
+    color: var(--cor-texto-secundario);
+    font-size: 0.75rem;
+}
+
+.perfil-wrapper {
+    position: relative;
+}
+
+.perfil {
+    border: none;
+    background-color: transparent;
+    color: inherit;
+    text-align: left;
+}
+
+.perfil>svg {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.perfil>svg.seta-aberta {
+    transform: rotate(180deg);
+}
+
+.perfil-dropdown {
+    position: absolute;
+    top: calc(100% + var(--espaco-sm));
+    right: 0;
+    z-index: 100;
+    width: 200px;
+    padding: var(--espaco-sm);
+    background-color: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-padrao);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+    animation: abrir-perfil 0.15s ease-out;
+}
+
+.perfil-opcao {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: var(--espaco-sm);
+    min-height: 40px;
+    padding: var(--espaco-sm) var(--espaco-md);
+    border: none;
+    border-radius: var(--raio-padrao);
+    background-color: transparent;
+    color: var(--cor-texto);
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.perfil-opcao:hover {
+    background-color: var(--cor-primaria-suave);
+}
+
+.perfil-divisor {
+    height: 1px;
+    margin: var(--espaco-xs) 0;
+    background-color: var(--cor-borda);
+}
+
+.perfil-sair {
+    color: var(--cor-erro);
+}
+
+.perfil-sair:hover {
+    background-color: var(--cor-secundaria-suave);
+}
+
+@keyframes abrir-perfil {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .perfil-dropdown {
+        animation: none;
+    }
+
+    .perfil>svg {
+        transition: none;
+    }
+}
+
+
+.estrutura {
+    display: grid;
+    grid-template-columns: var(--largura-sidebar) minmax(0, 1fr);
+    min-height: calc(100dvh - var(--altura-header));
+    transition: grid-template-columns 0.25s ease-in-out;
+}
+
+.estrutura.sidebar-fechada {
+    grid-template-columns:
+        var(--largura-sidebar-recolhida) minmax(0, 1fr);
+}
+
+.conteudo {
+    min-width: 0;
+    padding: var(--espaco-lg);
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    min-width: 0;
+    overflow: hidden;
+    padding: var(--espaco-lg);
+    background-color: var(--cor-superficie);
+    border-right: 1px solid var(--cor-borda);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: padding 0.25s ease-in-out;
+}
+
+.sidebar-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.sidebar-header>span {
+    min-width: 0;
+    max-width: 180px;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 1;
+    transition:
+        max-width 0.25s ease-in-out,
+        opacity 0.15s ease-in-out;
+}
+
+.sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--raio-padrao);
+    background-color: var(--cor-primaria-suave);
+    color: var(--cor-primaria);
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+    background-color: var(--cor-primaria);
+    color: var(--cor-texto-inverso);
+}
+
+
+.sidebar-toggle svg {
+    transition: transform 0.25s ease-in-out;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-sm);
+    margin-top: var(--espaco-lg);
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-sm);
+    padding: var(--espaco-md);
+    overflow: hidden;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        padding 0.25s ease-in-out,
+        gap 0.25s ease-in-out;
+}
+
+.sidebar-item svg {
+    flex-shrink: 0;
+}
+
+.sidebar-item span {
+    min-width: 0;
+    max-width: 240px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 1;
+    transition:
+        max-width 0.25s ease-in-out,
+        opacity 0.15s ease-in-out;
+}
+
+.sidebar-item:hover {
+    background-color: var(--cor-primaria-suave);
+    border-radius: var(--raio-padrao);
+}
+
+/* SIDEBAR RECOLHIDA */
+
+.sidebar-fechada .sidebar {
+    padding-right: 12px;
+    padding-left: 12px;
+}
+
+.sidebar-fechada .sidebar-header>span,
+.sidebar-fechada .sidebar-item span {
+    max-width: 0;
+    opacity: 0;
+}
+
+.sidebar-fechada .sidebar-item {
+    gap: 0;
+    padding-right: 15px;
+    padding-left: 15px;
+}
+
+.sidebar-fechada .sidebar-toggle svg {
+    transform: rotate(180deg);
+}
+
+.sidebar-fechada .sidebar-header {
+    justify-content: center;
+    gap: 0;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* ACESSIBILIDADE */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .estrutura,
+    .sidebar,
+    .sidebar-header>span,
+    .sidebar-toggle svg,
+    .sidebar-item,
+    .sidebar-item span {
+        transition: none;
+    }
+}

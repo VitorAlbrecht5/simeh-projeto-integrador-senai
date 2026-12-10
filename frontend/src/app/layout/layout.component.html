@@ -1,0 +1,113 @@
+<header class="header">
+  <strong class="logo">SIMEH</strong>
+
+  <div class="perfil-wrapper">
+  <button
+    type="button"
+    class="perfil"
+    (click)="alternarMenuPerfil($event)"
+    [attr.aria-expanded]="menuPerfilAberto"
+    aria-controls="menu-perfil"
+  >
+    <div class="perfil-container">
+      <img
+        class="perfil-foto"
+        src="https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png"
+        alt=""
+      />
+
+      <div class="perfil-info">
+        <span>Nome do usuário</span>
+        <small>Cargo</small>
+      </div>
+    </div>
+
+    <svg
+      lucideChevronDown
+      [size]="20"
+      [class.seta-aberta]="menuPerfilAberto"
+      aria-hidden="true"
+    ></svg>
+  </button>
+
+  @if (menuPerfilAberto) {
+    <div
+      class="perfil-dropdown"
+      id="menu-perfil"
+      (click)="$event.stopPropagation()"
+    >
+      <a routerLink="/perfil" routerLinkActive="ativo" title="Minha conta" class="perfil-opcao">
+        <svg lucideUserRoundCog [size]="18" aria-hidden="true"></svg>
+        Minha conta
+      </a>
+
+      <div class="perfil-divisor"></div>
+
+      <a routerLink="/login" routerLinkActive="ativo" title="Sair" class="perfil-opcao perfil-sair">
+        <svg lucideLogOut [size]="18" aria-hidden="true"></svg>
+        Sair
+      </a>
+    </div>
+  }
+</div>
+
+</header>
+
+<div class="estrutura" [class.sidebar-fechada]="!sidebarAberta">
+  <aside class="sidebar" id="menu-lateral" aria-label="Menu lateral">
+    <div>
+      <div class="sidebar-header">
+        <span class="sidebar-titulo">Menu</span>
+
+        <button type="button" class="sidebar-toggle" (click)="alternarSidebar()" [attr.aria-expanded]="sidebarAberta"
+          [attr.aria-label]="sidebarAberta ? 'Recolher menu' : 'Expandir menu'" aria-controls="menu-lateral">
+          <svg lucideArrowLeftFromLine [size]="20" aria-hidden="true"></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu principal">
+        <a routerLink="/inicio" routerLinkActive="ativo" class="sidebar-item" title="Painel">
+          <svg lucideLayoutDashboard [size]="18" aria-hidden="true"></svg>
+          <span>Painel</span>
+        </a>
+
+        <a routerLink="/estoque" routerLinkActive="ativo" class="sidebar-item" title="Estoque">
+          <svg lucidePill [size]="18" aria-hidden="true"></svg>
+          <span>Estoque</span>
+
+        </a>
+
+        <a routerLink="/solicitacoes" routerLinkActive="ativo" class="sidebar-item" title="Solicitações">
+          <svg lucideClipboardPen [size]="18" aria-hidden="true"></svg>
+          <span>Solicitações</span>
+        </a>
+
+        <a routerLink="/historico" routerLinkActive="ativo" class="sidebar-item" title="Histórico">
+          <svg lucideRotateCcwClock [size]="18" aria-hidden="true"></svg>
+          <span>Histórico</span>
+        </a>
+
+        <a routerLink="/relatorios" routerLinkActive="ativo" class="sidebar-item" title="Relatórios">
+          <svg lucideChartColumn [size]="18" aria-hidden="true"></svg>
+          <span>Relatórios</span>
+        </a>
+
+        <a routerLink="/usuarios" routerLinkActive="ativo" class="sidebar-item" title="Usuários">
+          <svg lucideUsers [size]="18" aria-hidden="true"></svg>
+          <span>Usuários</span>
+        </a>
+
+        <a routerLink="/setores" routerLinkActive="ativo" class="sidebar-item" title="Setores">
+          <svg lucideNetwork [size]="18" aria-hidden="true"></svg>
+          <span>Setores</span>
+        </a>
+      </nav>
+    </div>
+
+  </aside>
+
+
+  <main class="conteudo">
+    <router-outlet></router-outlet>
+  </main>
+</div>
