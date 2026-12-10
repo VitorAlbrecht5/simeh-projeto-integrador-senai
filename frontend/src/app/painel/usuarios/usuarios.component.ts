@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
+import { LucidePlus } from '@lucide/angular';
 
 @Component({
   selector: 'app-usuarios',
-  imports: [],
+  imports: [LucidePlus],
   templateUrl: './usuarios.component.html',
   styleUrl: './usuarios.component.css',
 })

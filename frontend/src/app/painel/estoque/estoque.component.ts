@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
+import { LucidePlus } from '@lucide/angular';
 
 @Component({
   selector: 'app-estoque',
-  imports: [],
+  imports: [LucidePlus],
   templateUrl: './estoque.component.html',
   styleUrl: './estoque.component.css',
 })
+
 export class EstoqueComponent {}
