@@ -1,40 +1,49 @@
 {
-  "hash": "16656a50",
-  "configHash": "9f9ed32a",
-  "lockfileHash": "67da6bad",
-  "browserHash": "f526beb3",
+  "hash": "2ef06a0a",
+  "configHash": "64e38122",
+  "lockfileHash": "b1091d0c",
+  "browserHash": "d8955373",
   "optimized": {
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "b0c71430",
+      "fileHash": "92a419d0",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "87cc6d9d",
+      "fileHash": "b56a1c94",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "3a121d2f",
+      "fileHash": "9fd5c256",
       "needsInterop": false
     },
     "@lucide/angular": {
       "src": "../../../../../../node_modules/@lucide/angular/fesm2022/lucide-angular.mjs",
       "file": "@lucide_angular.js",
-      "fileHash": "1964f84d",
+      "fileHash": "4f3113a1",
+      "needsInterop": false
+    },
+    "@angular/forms": {
+      "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
+      "file": "@angular_forms.js",
+      "fileHash": "ad0c5b60",
       "needsInterop": false
     }
   },
   "chunks": {
-    "chunk-NFKPQWH4": {
-      "file": "chunk-NFKPQWH4.js"
+    "chunk-QEHXI6NC": {
+      "file": "chunk-QEHXI6NC.js"
     },
-    "chunk-EQ5LONLC": {
-      "file": "chunk-EQ5LONLC.js"
+    "chunk-P6JZQBFU": {
+      "file": "chunk-P6JZQBFU.js"
+    },
+    "chunk-JLHRYPFP": {
+      "file": "chunk-JLHRYPFP.js"
     }
   }
 }

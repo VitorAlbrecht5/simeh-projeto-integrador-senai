@@ -34,7 +34,7 @@ import {
   ɵɵstoreLet,
   ɵɵtext,
   ɵɵtextInterpolate
-} from "./chunk-EQ5LONLC.js";
+} from "./chunk-JLHRYPFP.js";
 
 // node_modules/@lucide/angular/fesm2022/lucide-angular.mjs
 var _c0 = ["lucideIcon", ""];
