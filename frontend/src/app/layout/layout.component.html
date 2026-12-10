@@ -1,41 +1,28 @@
 <header class="header">
-  <strong class="logo">SIMEH</strong>
+  <div class="logo">
+    <img class="logo-imagem" src="/logo.png" alt="" />
+    <strong class="logo-nome">SIMEH</strong>
+  </div>
+
 
   <div class="perfil-wrapper">
-  <button
-    type="button"
-    class="perfil"
-    (click)="alternarMenuPerfil($event)"
-    [attr.aria-expanded]="menuPerfilAberto"
-    aria-controls="menu-perfil"
-  >
-    <div class="perfil-container">
-      <img
-        class="perfil-foto"
-        src="https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png"
-        alt=""
-      />
+    <button type="button" class="perfil" (click)="alternarMenuPerfil($event)" [attr.aria-expanded]="menuPerfilAberto"
+      aria-controls="menu-perfil">
+      <div class="perfil-container">
+        <img class="perfil-foto"
+          src="https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png" alt="" />
 
-      <div class="perfil-info">
-        <span>Nome do usuário</span>
-        <small>Cargo</small>
+        <div class="perfil-info">
+          <span>Nome do usuário</span>
+          <small>Cargo</small>
+        </div>
       </div>
-    </div>
 
-    <svg
-      lucideChevronDown
-      [size]="20"
-      [class.seta-aberta]="menuPerfilAberto"
-      aria-hidden="true"
-    ></svg>
-  </button>
+      <svg lucideChevronDown [size]="20" [class.seta-aberta]="menuPerfilAberto" aria-hidden="true"></svg>
+    </button>
 
-  @if (menuPerfilAberto) {
-    <div
-      class="perfil-dropdown"
-      id="menu-perfil"
-      (click)="$event.stopPropagation()"
-    >
+    @if (menuPerfilAberto) {
+    <div class="perfil-dropdown" id="menu-perfil" (click)="$event.stopPropagation()">
       <a routerLink="/perfil" routerLinkActive="ativo" title="Minha conta" class="perfil-opcao">
         <svg lucideUserRoundCog [size]="18" aria-hidden="true"></svg>
         Minha conta
@@ -48,8 +35,8 @@
         Sair
       </a>
     </div>
-  }
-</div>
+    }
+  </div>
 
 </header>
 
