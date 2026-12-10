@@ -1,1 +1,84 @@
-<p>login works!</p>
+
+<main class="login-container">
+
+  <!-- Área ilustrativa -->
+<section class="login-ilustracao">
+  <img
+    src="https://files-upload-funfarme.s3.amazonaws.com/production/blog/991/0jvUxWI4gwvSVEHtdbvXYAD5m9XAIbdNKDMPpc4a.jpg"
+    alt="Ilustração de medicamentos e materiais hospitalares"
+    class="login-imagem"
+  />
+</section>
+
+  <!-- Formulário -->
+  <section class="login-formulario">
+    <div class="formulario-conteudo">
+
+      <div class="login-logo">
+        <div class="logo-simbolo">
+          <span>+</span>
+        </div>
+      </div>
+
+      <div class="login-cabecalho">
+        <h1>Acesse sua conta</h1>
+        <p>Entre com suas credenciais.</p>
+      </div>
+
+      <form (ngSubmit)="entrar()">
+
+        <div class="campo">
+          <label for="email">E-mail</label>
+
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="seu@email.com"
+            [(ngModel)]="email"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="senha">Senha</label>
+
+          <div class="campo-senha">
+            <input
+              [type]="mostrarSenha ? 'text' : 'password'"
+              id="senha"
+              name="senha"
+              placeholder="Digite sua senha"
+              [(ngModel)]="senha"
+              required
+            />
+
+            <button
+              type="button"
+              class="botao-visualizar"
+              (click)="mostrarSenha = !mostrarSenha"
+              [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'"
+            >
+              @if (mostrarSenha) {
+                <svg lucideEyeOff [size]="21"></svg>
+              } @else {
+                <svg lucideEye [size]="21"></svg>
+              }
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="botao-entrar">
+          Entrar
+        </button>
+
+      </form>
+
+      <p class="login-rodape">
+        Acesso exclusivo a usuários cadastrados.
+      </p>
+
+    </div>
+  </section>
+
+</main>
