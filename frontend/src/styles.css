@@ -64,3 +64,58 @@ select,
 textarea {
   font: inherit;
 }
+
+/* MODELO PARA AS PÁGINAS DO PAINEL */
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-lg);
+  min-width: 0;
+}
+
+.pagina-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espaco-md);
+  padding-bottom: var(--espaco-md);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.pagina-titulo {
+  margin: 0;
+  color: var(--cor-texto);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.botao-primario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-sm);
+  min-height: 40px;
+  padding: var(--espaco-sm) var(--espaco-md);
+  border: 1px solid transparent;
+  border-radius: var(--raio-padrao);
+  background-color: var(--cor-primaria);
+  color: var(--cor-texto-inverso);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.botao-primario:hover {
+  background-color: var(--cor-primaria-hover);
+}
+
+.botao-primario:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 3px;
+}
+
+.pagina-conteudo {
+  min-width: 0;
+}

@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
+import { LucidePlus } from '@lucide/angular';
 
 @Component({
   selector: 'app-historico',
-  imports: [],
+  imports: [LucidePlus],
   templateUrl: './historico.component.html',
   styleUrl: './historico.component.css',
 })
