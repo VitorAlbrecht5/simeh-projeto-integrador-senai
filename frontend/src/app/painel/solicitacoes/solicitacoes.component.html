@@ -1,14 +1,84 @@
 <section class="pagina">
-    <header class="pagina-cabecalho">
-        <h1 class="pagina-titulo">Título da página</h1>
+  <header class="pagina-cabecalho">
+    <h1 class="pagina-titulo">Solicitações</h1>
+  </header>
 
-        <button type="button" class="botao-primario">
-            <svg lucidePlus [size]="18" aria-hidden="true"></svg>
-            Adicionar
-        </button>
-    </header>
 
-    <div class="pagina-conteudo">
-        <p>Conteúdo aqui</p>
-    </div>
+  <div class="pagina-conteudo">
+    <section class="lista" aria-label="Solicitações por situação">
+      @for (coluna of colunas; track coluna.titulo) {
+        <section class="lista-item">
+          <header class="coluna-cabecalho">
+            <h2>{{ coluna.titulo }}</h2>
+            <span class="coluna-contador">
+              {{ coluna.solicitacoes.length }}
+            </span>
+          </header>
+
+
+          @for (solicitacao of coluna.solicitacoes; track solicitacao.id) {
+            <button
+              type="button"
+              class="card"
+              (click)="abrirSolicitacao(solicitacao.id)"
+              [attr.aria-label]="
+                'Abrir solicitação ' + solicitacao.id +
+                ', setor ' + solicitacao.setor +
+                ', solicitante ' + solicitacao.solicitante
+              "
+            >
+              <span class="card-cabecalho">
+                <span class="card-numero">#{{ solicitacao.id }}</span>
+
+
+                <time [attr.datetime]="solicitacao.data">
+                  {{ solicitacao.dataExibicao }}
+                </time>
+              </span>
+
+
+              <span class="card-identificacao">
+                <span class="card-setor">{{ solicitacao.setor }}</span>
+                <span class="card-solicitante">
+                  Solicitante: {{ solicitacao.solicitante }}
+                </span>
+              </span>
+
+
+              <span class="card-resumo">{{ solicitacao.resumo }}</span>
+
+
+              <span class="card-rodape">
+                <span class="card-quantidade">
+                  {{ solicitacao.quantidadeMateriais }}
+                  {{ solicitacao.quantidadeMateriais === 1 ? 'material' : 'materiais' }}
+                </span>
+
+
+                @if (solicitacao.responsavel; as responsavel) {
+                  <span
+                    class="card-avatar"
+                    [attr.title]="'Responsável: ' + responsavel.nome"
+                  >
+                    @if (responsavel.fotoUrl) {
+                      <img [src]="responsavel.fotoUrl" alt="" />
+                    } @else {
+                      <span aria-hidden="true">{{ responsavel.iniciais }}</span>
+                    }
+
+
+                    <span class="texto-acessivel">
+                      Responsável: {{ responsavel.nome }}
+                    </span>
+                  </span>
+                }
+              </span>
+            </button>
+          } @empty {
+            <p class="coluna-vazia">Nenhuma solicitação</p>
+          }
+        </section>
+      }
+    </section>
+  </div>
 </section>
