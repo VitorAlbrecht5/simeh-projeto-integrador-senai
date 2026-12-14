@@ -11,6 +11,8 @@
     padding: 0 var(--espaco-lg);
     background-color: var(--cor-superficie);
     border-bottom: 1px solid var(--cor-borda);
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .logo {
@@ -30,6 +32,7 @@
     font-weight: bold;
     color: var(--cor-primaria);
 }
+
 .perfil {
     display: flex;
     align-items: center;
@@ -192,6 +195,8 @@
     flex-direction: column;
     justify-content: space-between;
     transition: padding 0.25s ease-in-out;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .sidebar-header {

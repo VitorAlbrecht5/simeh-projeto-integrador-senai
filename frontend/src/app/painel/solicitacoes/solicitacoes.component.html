@@ -7,78 +7,211 @@
   <div class="pagina-conteudo">
     <section class="lista" aria-label="Solicitações por situação">
       @for (coluna of colunas; track coluna.titulo) {
-        <section class="lista-item">
-          <header class="coluna-cabecalho">
-            <h2>{{ coluna.titulo }}</h2>
-            <span class="coluna-contador">
-              {{ coluna.solicitacoes.length }}
-            </span>
-          </header>
+      <section class="lista-item">
+        <header class="coluna-cabecalho">
+          <h2>{{ coluna.titulo }}</h2>
+          <span class="coluna-contador">
+            {{ coluna.solicitacoes.length }}
+          </span>
+        </header>
 
 
-          @for (solicitacao of coluna.solicitacoes; track solicitacao.id) {
-            <button
-              type="button"
-              class="card"
-              (click)="abrirSolicitacao(solicitacao.id)"
-              [attr.aria-label]="
+        @for (solicitacao of coluna.solicitacoes; track solicitacao.id) {
+        <button type="button" class="card" (click)="abrirSolicitacao(solicitacao.id)" [attr.aria-label]="
                 'Abrir solicitação ' + solicitacao.id +
                 ', setor ' + solicitacao.setor +
                 ', solicitante ' + solicitacao.solicitante
-              "
-            >
-              <span class="card-cabecalho">
-                <span class="card-numero">#{{ solicitacao.id }}</span>
+              ">
+          <span class="card-cabecalho">
+            <span class="card-numero">#{{ solicitacao.id }}</span>
 
 
-                <time [attr.datetime]="solicitacao.data">
-                  {{ solicitacao.dataExibicao }}
-                </time>
+            <time [attr.datetime]="solicitacao.data">
+              {{ solicitacao.dataExibicao }}
+            </time>
+          </span>
+
+
+          <span class="card-identificacao">
+            <span class="card-setor">{{ solicitacao.setor }}</span>
+            <span class="card-solicitante">
+              Solicitante: {{ solicitacao.solicitante }}
+            </span>
+          </span>
+
+
+          <span class="card-resumo">{{ solicitacao.resumo }}</span>
+
+
+          <span class="card-rodape">
+            <span class="card-quantidade">
+              {{ solicitacao.quantidadeMateriais }}
+              {{ solicitacao.quantidadeMateriais === 1 ? 'material' : 'materiais' }}
+            </span>
+
+
+            @if (solicitacao.responsavel; as responsavel) {
+            <span class="card-avatar" [attr.title]="'Responsável: ' + responsavel.nome">
+              @if (responsavel.fotoUrl) {
+              <img [src]="responsavel.fotoUrl" alt="" />
+              } @else {
+              <span aria-hidden="true">{{ responsavel.iniciais }}</span>
+              }
+
+
+              <span class="texto-acessivel">
+                Responsável: {{ responsavel.nome }}
               </span>
-
-
-              <span class="card-identificacao">
-                <span class="card-setor">{{ solicitacao.setor }}</span>
-                <span class="card-solicitante">
-                  Solicitante: {{ solicitacao.solicitante }}
-                </span>
-              </span>
-
-
-              <span class="card-resumo">{{ solicitacao.resumo }}</span>
-
-
-              <span class="card-rodape">
-                <span class="card-quantidade">
-                  {{ solicitacao.quantidadeMateriais }}
-                  {{ solicitacao.quantidadeMateriais === 1 ? 'material' : 'materiais' }}
-                </span>
-
-
-                @if (solicitacao.responsavel; as responsavel) {
-                  <span
-                    class="card-avatar"
-                    [attr.title]="'Responsável: ' + responsavel.nome"
-                  >
-                    @if (responsavel.fotoUrl) {
-                      <img [src]="responsavel.fotoUrl" alt="" />
-                    } @else {
-                      <span aria-hidden="true">{{ responsavel.iniciais }}</span>
-                    }
-
-
-                    <span class="texto-acessivel">
-                      Responsável: {{ responsavel.nome }}
-                    </span>
-                  </span>
-                }
-              </span>
-            </button>
-          } @empty {
-            <p class="coluna-vazia">Nenhuma solicitação</p>
-          }
-        </section>
+            </span>
+            }
+          </span>
+        </button>
+        } @empty {
+        <p class="coluna-vazia">Nenhuma solicitação</p>
+        }
+      </section>
       }
     </section>
+    <dialog #modalSolicitacao class="solicitacao-modal" aria-labelledby="solicitacao-modal-titulo"
+      (close)="limparSelecao()">
+      <header class="solicitacao-modal-cabecalho">
+        <h2 id="solicitacao-modal-titulo">
+          Detalhes da solicitação
+        </h2>
+
+
+        <button type="button" class="solicitacao-modal-fechar" aria-label="Fechar detalhes da solicitação"
+          (click)="fecharSolicitacao()">
+          ×
+        </button>
+      </header>
+
+
+      @if (solicitacaoSelecionada; as solicitacao) {
+      <div class="solicitacao-modal-conteudo">
+        <div class="solicitacao-modal-identificacao">
+          <strong>#{{ solicitacao.id }}</strong>
+          <span>{{ situacaoSelecionada }}</span>
+        </div>
+
+
+        <dl class="solicitacao-modal-dados">
+          <div>
+            <dt>Setor solicitante</dt>
+            <dd>{{ solicitacao.setor }}</dd>
+          </div>
+
+
+          <div>
+            <dt>Solicitante</dt>
+            <dd>{{ solicitacao.solicitante }}</dd>
+          </div>
+
+
+          <div>
+            <dt>Data da solicitação</dt>
+            <dd>
+              <time [attr.datetime]="solicitacao.data">
+                {{ solicitacao.dataExibicao }}
+              </time>
+            </dd>
+          </div>
+
+
+          <div>
+            <dt>Responsável atual</dt>
+            <dd>
+              {{ solicitacao.responsavel?.nome || 'Não atribuído' }}
+            </dd>
+          </div>
+        </dl>
+
+
+        <section class="solicitacao-modal-secao">
+          <h3>Descrição</h3>
+          <p>{{ solicitacao.descricao || 'Sem descrição' }}</p>
+        </section>
+
+
+        <section class="solicitacao-modal-secao">
+          <h3>Materiais solicitados</h3>
+
+
+          <div class="solicitacao-modal-tabela-container">
+            <table class="solicitacao-modal-tabela">
+              <thead>
+                <tr>
+                  <th scope="col">Material</th>
+                  <th scope="col">Quantidade</th>
+                  <th scope="col">Unidade</th>
+                </tr>
+              </thead>
+
+
+              <tbody>
+                @for (material of solicitacao.materiais; track material.nome) {
+                <tr>
+                  <td>{{ material.nome }}</td>
+                  <td>{{ material.quantidade }}</td>
+                  <td>{{ material.unidade }}</td>
+                </tr>
+                } @empty {
+                <tr>
+                  <td colspan="3">Nenhum material informado.</td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+
+        @if (colunaSelecionada === 'Pendentes') {
+        <div class="solicitacao-modal-campo">
+          <label for="solicitacao-responsavel">
+            Responsável pelo atendimento
+          </label>
+
+
+          <select id="solicitacao-responsavel" [value]="responsavelSelecionadoId"
+            (change)="selecionarResponsavel($event)">
+            <option value="">Selecione um responsável</option>
+
+
+            @for (responsavel of responsaveis; track responsavel.id) {
+            <option [value]="responsavel.id">
+              {{ responsavel.nome }}
+            </option>
+            }
+          </select>
+
+
+          @if (mensagemErro) {
+          <p class="solicitacao-modal-erro" role="alert">
+            {{ mensagemErro }}
+          </p>
+          }
+        </div>
+        }
+      </div>
+
+
+      <footer class="solicitacao-modal-rodape">
+        <button type="button" class="solicitacao-modal-botao" (click)="fecharSolicitacao()">
+          Fechar
+        </button>
+
+
+        @if (colunaSelecionada === 'Pendentes') {
+        <button type="button" class="solicitacao-modal-botao solicitacao-modal-botao-primario"
+          [disabled]="!responsavelSelecionadoId" (click)="iniciarAtendimento()">
+          Iniciar atendimento
+        </button>
+        }
+      </footer>
+      }
+    </dialog>
+
+
   </div>
 </section>
