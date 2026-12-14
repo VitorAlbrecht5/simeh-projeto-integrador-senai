@@ -1,4 +1,48 @@
+<ng-template #linksMenu>
+  <nav class="sidebar-nav" aria-label="Menu principal">
+    <a routerLink="/inicio" routerLinkActive="ativo" class="sidebar-item" title="Painel">
+      <svg lucideLayoutDashboard [size]="18" aria-hidden="true"></svg>
+      <span>Painel</span>
+    </a>
+
+    <a routerLink="/estoque" routerLinkActive="ativo" class="sidebar-item" title="Estoque">
+      <svg lucidePill [size]="18" aria-hidden="true"></svg>
+      <span>Estoque</span>
+
+    </a>
+
+    <a routerLink="/solicitacoes" routerLinkActive="ativo" class="sidebar-item" title="Solicitações">
+      <svg lucideClipboardPen [size]="18" aria-hidden="true"></svg>
+      <span>Solicitações</span>
+    </a>
+
+    <a routerLink="/historico" routerLinkActive="ativo" class="sidebar-item" title="Histórico">
+      <svg lucideRotateCcwClock [size]="18" aria-hidden="true"></svg>
+      <span>Histórico</span>
+    </a>
+
+    <a routerLink="/relatorios" routerLinkActive="ativo" class="sidebar-item" title="Relatórios">
+      <svg lucideChartColumn [size]="18" aria-hidden="true"></svg>
+      <span>Relatórios</span>
+    </a>
+
+    <a routerLink="/usuarios" routerLinkActive="ativo" class="sidebar-item" title="Usuários">
+      <svg lucideUsers [size]="18" aria-hidden="true"></svg>
+      <span>Usuários</span>
+    </a>
+
+    <a routerLink="/setores" routerLinkActive="ativo" class="sidebar-item" title="Setores">
+      <svg lucideNetwork [size]="18" aria-hidden="true"></svg>
+      <span>Setores</span>
+    </a>
+  </nav>
+</ng-template>
+
 <header class="header">
+  <button type="button" class="sidebar-toggle menu-mobile-toggle " aria-haspopup="dialog" aria-controls="menu-mobile"
+    (click)="menuMobile.showModal()">
+    <svg lucideMenu [size]="20" aria-hidden="true"></svg>
+  </button>
   <div class="logo">
     <img class="logo-imagem" src="/logo.png" alt="" />
     <strong class="logo-nome">SIMEH</strong>
@@ -52,43 +96,7 @@
         </button>
       </div>
 
-      <nav class="sidebar-nav" aria-label="Menu principal">
-        <a routerLink="/inicio" routerLinkActive="ativo" class="sidebar-item" title="Painel">
-          <svg lucideLayoutDashboard [size]="18" aria-hidden="true"></svg>
-          <span>Painel</span>
-        </a>
-
-        <a routerLink="/estoque" routerLinkActive="ativo" class="sidebar-item" title="Estoque">
-          <svg lucidePill [size]="18" aria-hidden="true"></svg>
-          <span>Estoque</span>
-
-        </a>
-
-        <a routerLink="/solicitacoes" routerLinkActive="ativo" class="sidebar-item" title="Solicitações">
-          <svg lucideClipboardPen [size]="18" aria-hidden="true"></svg>
-          <span>Solicitações</span>
-        </a>
-
-        <a routerLink="/historico" routerLinkActive="ativo" class="sidebar-item" title="Histórico">
-          <svg lucideRotateCcwClock [size]="18" aria-hidden="true"></svg>
-          <span>Histórico</span>
-        </a>
-
-        <a routerLink="/relatorios" routerLinkActive="ativo" class="sidebar-item" title="Relatórios">
-          <svg lucideChartColumn [size]="18" aria-hidden="true"></svg>
-          <span>Relatórios</span>
-        </a>
-
-        <a routerLink="/usuarios" routerLinkActive="ativo" class="sidebar-item" title="Usuários">
-          <svg lucideUsers [size]="18" aria-hidden="true"></svg>
-          <span>Usuários</span>
-        </a>
-
-        <a routerLink="/setores" routerLinkActive="ativo" class="sidebar-item" title="Setores">
-          <svg lucideNetwork [size]="18" aria-hidden="true"></svg>
-          <span>Setores</span>
-        </a>
-      </nav>
+      <ng-container [ngTemplateOutlet]="linksMenu"></ng-container>
     </div>
 
   </aside>
@@ -98,3 +106,19 @@
     <router-outlet></router-outlet>
   </main>
 </div>
+
+<dialog #menuMobile id="menu-mobile" class="menu-mobile" aria-labelledby="menu-mobile-titulo"
+  (click)="fecharMenuMobileAoClicar($event, menuMobile)" (window:resize)="fecharMenuMobileNoDesktop(menuMobile)">
+  <div class="menu-mobile-painel">
+    <div class="sidebar-header">
+
+      <span class="sidebar-titulo">Menu</span>
+
+      <button type="button" class="sidebar-toggle" aria-label="Fechar menu" (click)="menuMobile.close()">
+        <svg lucideArrowLeftFromLine [size]="20" aria-hidden="true"></svg>
+      </button>
+    </div>
+
+    <ng-container [ngTemplateOutlet]="linksMenu"></ng-container>
+  </div>
+</dialog>

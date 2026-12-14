@@ -50,6 +50,10 @@
   box-sizing: border-box;
 }
 
+html {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   font-family: var(--fonte-principal);
@@ -119,3 +123,31 @@ textarea {
 .pagina-conteudo {
   min-width: 0;
 }
+
+/* PADRAO MODAL */
+.modal-padrao {
+  box-sizing: border-box;
+  width: min(56rem, calc(100% - 2rem));
+  max-width: calc(100% - 2rem);
+  height: 44rem;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-padrao);
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+.modal-padrao[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.modal-padrao>.modal-corpo {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
