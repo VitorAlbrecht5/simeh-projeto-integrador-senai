@@ -1,0 +1,51 @@
+.tabela-container {
+    width: 100%;
+    overflow-x: auto;
+    background-color: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-padrao);
+}
+
+.tabela-setores {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.tabela-setores th {
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-weight: 600;
+}
+
+.tabela-setores th,
+.tabela-setores td {
+    padding: var(--espaco-md);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.tabela-setores tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabela-setores tbody tr:hover {
+    background-color: var(--cor-fundo);
+}
+
+.tabela-setores td:nth-child(2) {
+    color: var(--cor-texto-secundario);
+}
+
+.tabela-setores th:last-child,
+.tabela-setores td:last-child {
+    text-align: center;
+}
+
+.situacao-ativo {
+    display: inline-block;
+    padding: var(--espaco-xs) var(--espaco-md);
+    background-color: var(--cor-primaria-suave);
+    color: var(--cor-sucesso);
+    border-radius: var(--raio-padrao);
+    font-weight: 600;
+}

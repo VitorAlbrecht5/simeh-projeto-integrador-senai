@@ -1,6 +1,6 @@
 node_modules/
 dist/
-.angualr/
+.angular/
 coverage/
 .env
 .env.*
