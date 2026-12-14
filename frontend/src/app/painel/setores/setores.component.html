@@ -1,14 +1,51 @@
 <section class="pagina">
     <header class="pagina-cabecalho">
-        <h1 class="pagina-titulo">Título da página</h1>
-
-        <button type="button" class="botao-primario">
-            <svg lucidePlus [size]="18" aria-hidden="true"></svg>
-            Adicionar
-        </button>
+        <h1 class="pagina-titulo">Setores</h1>
     </header>
 
     <div class="pagina-conteudo">
-        <p>Conteúdo aqui</p>
+        <div class="tabela-container">
+            <table class="tabela-setores">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Descrição</th>
+                        <th>Situação</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Enfermagem</td>
+                        <td>Setor de cuidados e assistência de enfermagem.</td>
+                        <td><span class="situacao-ativo">Ativo</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>Pronto Atendimento</td>
+                        <td>Setor de atendimento inicial de urgências.</td>
+                        <td><span class="situacao-ativo">Ativo</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>UTI</td>
+                        <td>Unidade de terapia intensiva.</td>
+                        <td><span class="situacao-ativo">Ativo</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>Centro Cirúrgico</td>
+                        <td>Setor destinado à realização de procedimentos cirúrgicos.</td>
+                        <td><span class="situacao-ativo">Ativo</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>Administração</td>
+                        <td>Setor responsável pelas atividades administrativas.</td>
+                        <td><span class="situacao-ativo">Ativo</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </section>
