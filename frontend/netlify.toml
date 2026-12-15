@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  publish = "dist/frontend/browser"
+
+# Angular is a single-page app: serve index.html for client-side routes
+# like /inicio, /estoque, /login so a direct visit or refresh doesn't 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
