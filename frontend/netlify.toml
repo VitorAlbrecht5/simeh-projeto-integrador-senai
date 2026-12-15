@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  publish = "dist/frontend/browser"
+
+# Angular uses client-side routing: serve index.html for any route
+# (e.g. /login, /estoque) so page refreshes and direct links work.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
