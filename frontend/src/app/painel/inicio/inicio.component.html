@@ -1,14 +1,168 @@
 <section class="pagina">
     <header class="pagina-cabecalho">
-        <h1 class="pagina-titulo">Título da página</h1>
+        <h1 class="pagina-titulo">Painel</h1>
 
-        <button type="button" class="botao-primario">
-            <svg lucidePlus [size]="18" aria-hidden="true"></svg>
-            Adicionar
-        </button>
+        <time class="painel-data" [attr.datetime]="dataAtual">
+            {{ dataAtualExibicao }}
+        </time>
     </header>
 
-    <div class="pagina-conteudo">
-        <p>Conteúdo aqui</p>
+    <div class="pagina-conteudo painel-conteudo">
+
+        <!-- Estoque -->
+        <section class="painel-secao" aria-labelledby="titulo-estoque">
+            <header class="secao-cabecalho">
+                <h2 id="titulo-estoque">Acompanhamento do estoque</h2>
+
+                <a routerLink="/estoque" class="botao-primario acao-secao">
+                    Consultar estoque
+                    <svg lucideChevronDown class="acao-seta" [size]="16" aria-hidden="true"></svg>
+                </a>
+            </header>
+
+            <div class="secao-corpo">
+                <dl class="resumo" aria-label="Situação do estoque">
+                    @for (
+                    indicador of indicadores.slice(2, 4).reverse();
+                    track indicador.id;
+                    let primeiro = $first
+                    ) {
+                    <div class="resumo-item" [class.resumo-critico]="primeiro && indicador.quantidade > 0"
+                        [class.resumo-atencao]="!primeiro && indicador.quantidade > 0">
+                        <dt>{{ indicador.descricao }}</dt>
+                        <dd>{{ indicador.quantidade }}</dd>
+                    </div>
+                    }
+                </dl>
+
+                <div class="lista-cabecalho">
+                    <h3 id="titulo-alertas">Alertas de estoque</h3>
+                    <span class="lista-quantidade">
+                        {{ alertasEstoque.length }} {{ alertasEstoque.length === 1 ? 'alerta' : 'alertas' }}
+                    </span>
+                </div>
+
+                <p class="tabela-instrucao">Deslize a tabela horizontalmente para consultar todos os dados.</p>
+
+                <div class="tabela-container" role="region" aria-labelledby="titulo-alertas" tabindex="0">
+                    <table class="painel-tabela tabela-alertas">
+                        <thead>
+                            <tr>
+                                <th scope="col">Situação</th>
+                                <th scope="col">Material</th>
+                                <th scope="col">Detalhes</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @for (alerta of alertasEstoque; track alerta.id) {
+                            <tr [class.alerta-vencido]="alerta.tipo === 'lote-vencido'">
+                                <td>
+                                    <span class="estado estado-alerta"
+                                        [class.estado-critico]="alerta.tipo === 'lote-vencido'">
+                                        <span class="estado-marcador" aria-hidden="true">!</span>
+                                        {{ alerta.titulo }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <strong class="material-nome">{{ alerta.material }}</strong>
+                                </td>
+
+                                <td class="alerta-detalhe">{{ alerta.detalhe }}</td>
+                            </tr>
+                            } @empty {
+                            <tr>
+                                <td colspan="3" class="estado-vazio">
+                                    Nenhum alerta de estoque no momento.
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Solicitações -->
+        <section class="painel-secao" aria-labelledby="titulo-solicitacoes">
+            <header class="secao-cabecalho">
+                <h2 id="titulo-solicitacoes">Acompanhamento das solicitações</h2>
+
+                <a routerLink="/solicitacoes" class="botao-primario acao-secao">
+                    Abrir solicitações
+                    <svg lucideChevronDown class="acao-seta" [size]="16" aria-hidden="true"></svg>
+                </a>
+            </header>
+
+            <div class="secao-corpo">
+                <dl class="resumo" aria-label="Situação das solicitações">
+                    @for (
+                    indicador of indicadores.slice(0, 2);
+                    track indicador.id;
+                    let primeiro = $first
+                    ) {
+                    <div class="resumo-item" [class.resumo-atencao]="primeiro && indicador.quantidade > 0">
+                        <dt>{{ indicador.descricao }}</dt>
+                        <dd>{{ indicador.quantidade }}</dd>
+                    </div>
+                    }
+                </dl>
+
+                <div class="lista-cabecalho">
+                    <h3 id="titulo-recentes">Solicitações recentes</h3>
+                    <span class="lista-quantidade">
+                        {{ solicitacoesRecentes.length }} {{ solicitacoesRecentes.length === 1 ? 'registro' :
+                        'registros' }}
+                    </span>
+                </div>
+
+                <p class="tabela-instrucao">Deslize a tabela horizontalmente para consultar todos os dados.</p>
+
+                <div class="tabela-container" role="region" aria-labelledby="titulo-recentes" tabindex="0">
+                    <table class="painel-tabela tabela-solicitacoes">
+                        <thead>
+                            <tr>
+                                <th scope="col">Solicitação</th>
+                                <th scope="col">Situação</th>
+                                <th scope="col">Setor</th>
+                                <th scope="col">Solicitante</th>
+                                <th scope="col">Data</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @for (solicitacao of solicitacoesRecentes; track solicitacao.id) {
+                            <tr>
+                                <th scope="row" class="solicitacao-id">{{ solicitacao.id }}</th>
+
+                                <td>
+                                    <span class="estado estado-solicitacao" [attr.data-situacao]="solicitacao.situacao">
+                                        <span class="estado-ponto" aria-hidden="true"></span>
+                                        {{ solicitacao.situacao }}
+                                    </span>
+                                </td>
+
+                                <td>{{ solicitacao.setor }}</td>
+                                <td>{{ solicitacao.solicitante }}</td>
+
+                                <td>
+                                    <time [attr.datetime]="solicitacao.data">
+                                        {{ solicitacao.dataExibicao }}
+                                    </time>
+                                </td>
+                            </tr>
+                            } @empty {
+                            <tr>
+                                <td colspan="5" class="estado-vazio">
+                                    Nenhuma solicitação recente.
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
     </div>
 </section>
