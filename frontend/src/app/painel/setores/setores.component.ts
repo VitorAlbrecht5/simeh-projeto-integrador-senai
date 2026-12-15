@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
-import { LucidePlus } from '@lucide/angular';
 
 @Component({
   selector: 'app-setores',
-  imports: [LucidePlus],
+  imports: [],
   templateUrl: './setores.component.html',
   styleUrl: './setores.component.css',
 })
