@@ -21,8 +21,7 @@ export class LoginComponent {
   mostrarSenha = false;
 
   entrar(): void {
-    console.log('E-mail:', this.email);
-    console.log('Senha:', this.senha);
+   // Autenticação do usuário
   }
 
 }

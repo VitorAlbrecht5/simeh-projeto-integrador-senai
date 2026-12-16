@@ -17,16 +17,22 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "admin:criar": "npm run build && node dist/scripts/criar-admin.js"
   },
   "dependencies": {
+    "@inquirer/prompts": "^10.0.0",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.0.1",
+    "@nestjs/jwt": "^12.0.5",
     "@nestjs/mongoose": "^11.0.4",
     "@nestjs/platform-express": "^11.0.1",
-    "class-transform": "^0.7.1",
+    "@nestjs/throttler": "^6.8.0",
+    "argon2": "^0.45.3",
+    "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "helmet": "^9.0.0",
     "mongoose": "^8.24.13",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
