@@ -1,14 +1,218 @@
 <section class="pagina">
-    <header class="pagina-cabecalho">
-        <h1 class="pagina-titulo">Título da página</h1>
+  <header class="pagina-cabecalho">
+    <h1 class="pagina-titulo">Usuários</h1>
 
-        <button type="button" class="botao-primario">
-            <svg lucidePlus [size]="18" aria-hidden="true"></svg>
-            Adicionar
-        </button>
-    </header>
+    <button
+      type="button"
+      class="botao-primario"
+      (click)="abrirModalNovoUsuario()"
+    >
+      <svg lucidePlus [size]="18" aria-hidden="true"></svg>
+      Novo usuário
+    </button>
+  </header>
 
-    <div class="pagina-conteudo">
-        <p>Conteúdo aqui</p>
+  <div class="pagina-conteudo">
+    <div class="tabela-container">
+      <table class="tabela-usuarios">
+        <thead>
+          <tr>
+            <th>Usuário</th>
+            <th>E-mail</th>
+            <th>Cargo</th>
+            <th>Setor</th>
+            <th>Perfil de acesso</th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (usuario of usuarios; track usuario.id) {
+            <tr>
+              <td>
+                <div class="usuario-celula">
+                  @if (usuario.fotoUrl) {
+                    <img
+                      [src]="usuario.fotoUrl"
+                      [alt]="usuario.nome"
+                      class="usuario-avatar-foto"
+                    />
+                  } @else {
+                    <span class="usuario-avatar-iniciais" aria-hidden="true">
+                      {{ obterIniciais(usuario.nome) }}
+                    </span>
+                  }
+                  <span class="usuario-nome">{{ usuario.nome }}</span>
+                </div>
+              </td>
+              <td>{{ usuario.email }}</td>
+              <td>{{ usuario.cargo }}</td>
+              <td>{{ usuario.setor }}</td>
+              <td>{{ usuario.perfilAcesso }}</td>
+              <td>
+                <span
+                  class="badge-situacao"
+                  [class.ativo]="usuario.situacao === 'Ativo'"
+                  [class.inativo]="usuario.situacao === 'Inativo'"
+                >
+                  {{ usuario.situacao }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="tabela-vazia">Nenhum usuário cadastrado.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
+  </div>
 </section>
+
+@if (modalAberto) {
+  <div class="modal-overlay" (click)="fecharModal()">
+    <div
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-usuario-titulo"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-cabecalho">
+        <h2 id="modal-usuario-titulo">Novo usuário</h2>
+        <button
+          type="button"
+          class="modal-fechar"
+          (click)="fecharModal()"
+          aria-label="Fechar formulário"
+        >
+          <svg lucideX [size]="20" aria-hidden="true"></svg>
+        </button>
+      </header>
+
+      <form class="modal-formulario" (ngSubmit)="cadastrarUsuario()" novalidate>
+        <div class="modal-corpo">
+          @if (errosFormulario.length > 0) {
+            <div class="mensagem-erro" role="alert">
+              <ul>
+                @for (erro of errosFormulario; track erro) {
+                  <li>{{ erro }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          <div class="campo-grupo">
+            <label>Foto (opcional)</label>
+            <div class="foto-upload-area">
+              <img
+                [src]="formFotoPreview || imagemPadraoUrl"
+                alt="Prévia da foto do usuário"
+                class="foto-previa"
+              />
+              <input
+                #inputFoto
+                type="file"
+                accept="image/*"
+                class="input-arquivo-oculto"
+                (change)="aoSelecionarImagem($event)"
+              />
+              <button
+                type="button"
+                class="botao-secundario"
+                (click)="inputFoto.click()"
+              >
+                Selecionar imagem
+              </button>
+            </div>
+          </div>
+
+          <div class="campos-linha">
+            <div class="campo-grupo">
+              <label for="usuarioNome">Nome *</label>
+              <input
+                id="usuarioNome"
+                name="usuarioNome"
+                type="text"
+                [(ngModel)]="formNome"
+                required
+              />
+            </div>
+
+            <div class="campo-grupo">
+              <label for="usuarioEmail">E-mail *</label>
+              <input
+                id="usuarioEmail"
+                name="usuarioEmail"
+                type="email"
+                [(ngModel)]="formEmail"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="campos-linha">
+            <div class="campo-grupo">
+              <label for="usuarioCargo">Cargo</label>
+              <input
+                id="usuarioCargo"
+                name="usuarioCargo"
+                type="text"
+                [(ngModel)]="formCargo"
+              />
+            </div>
+
+            <div class="campo-grupo">
+              <label for="usuarioSetor">Setor</label>
+              <select
+                id="usuarioSetor"
+                name="usuarioSetor"
+                [(ngModel)]="formSetor"
+              >
+                @for (setor of setoresSistema; track setor) {
+                  <option [value]="setor">{{ setor }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="campos-linha">
+            <div class="campo-grupo">
+              <label for="usuarioPerfil">Perfil de acesso</label>
+              <select
+                id="usuarioPerfil"
+                name="usuarioPerfil"
+                [(ngModel)]="formPerfilAcesso"
+              >
+                @for (perfil of perfisAcesso; track perfil) {
+                  <option [value]="perfil">{{ perfil }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-grupo">
+              <label for="usuarioSituacao">Situação</label>
+              <select
+                id="usuarioSituacao"
+                name="usuarioSituacao"
+                [(ngModel)]="formSituacao"
+              >
+                <option value="Ativo">Ativo</option>
+                <option value="Inativo">Inativo</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <footer class="modal-rodape">
+          <button type="button" class="botao-cancelar" (click)="fecharModal()">
+            Cancelar
+          </button>
+          <button type="submit" class="botao-primario">
+            Cadastrar usuário
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+}
