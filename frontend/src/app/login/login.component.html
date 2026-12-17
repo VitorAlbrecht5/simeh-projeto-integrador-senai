@@ -1,83 +1,79 @@
-
 <main class="login-container">
+  <section class="login-ilustracao" aria-hidden="true">
+    <img
+      src="https://files-upload-funfarme.s3.amazonaws.com/production/blog/991/0jvUxWI4gwvSVEHtdbvXYAD5m9XAIbdNKDMPpc4a.jpg"
+      alt="" class="login-imagem" />
+  </section>
 
-  <!-- Área ilustrativa -->
-<section class="login-ilustracao">
-  <img
-    src="https://files-upload-funfarme.s3.amazonaws.com/production/blog/991/0jvUxWI4gwvSVEHtdbvXYAD5m9XAIbdNKDMPpc4a.jpg"
-    alt="Ilustração de medicamentos e materiais hospitalares"
-    class="login-imagem"
-  />
-</section>
-
-  <!-- Formulário -->
-  <section class="login-formulario">
+  <section class="login-formulario" aria-labelledby="login-titulo">
     <div class="formulario-conteudo">
-
       <div class="login-logo">
-        <img class="login-logo-imagem" src="/logo.png" alt="" />
-        <!-- <strong class="login-logo-nome">SIMEH</strong> -->
+        <img class="login-logo-imagem" src="/logo.png" alt="SIMEH" />
       </div>
 
       <div class="login-cabecalho">
-        <h1>Acesse sua conta</h1>
+        <h1 id="login-titulo">Acesse sua conta</h1>
         <p>Entre com suas credenciais.</p>
       </div>
 
-      <form (ngSubmit)="entrar()">
-
+      <form #formulario="ngForm" (ngSubmit)="entrar(formulario)" [attr.aria-busy]="enviando()" novalidate>
         <div class="campo">
           <label for="email">E-mail</label>
 
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="seu@email.com"
-            [(ngModel)]="email"
-            required
-          />
+          <input type="email" id="email" name="email" placeholder="seu@email.com" autocomplete="username"
+            autocapitalize="none" [spellcheck]="false" [(ngModel)]="email" #emailCampo="ngModel" [readonly]="enviando()"
+            [attr.aria-invalid]="
+              emailCampo.invalid && emailCampo.touched
+                ? 'true'
+                : null
+            " [attr.aria-describedby]="
+              mensagemErro() ? 'login-erro' : null
+            " maxlength="254" email required />
         </div>
 
         <div class="campo">
           <label for="senha">Senha</label>
 
           <div class="campo-senha">
-            <input
-              [type]="mostrarSenha ? 'text' : 'password'"
-              id="senha"
-              name="senha"
-              placeholder="Digite sua senha"
-              [(ngModel)]="senha"
-              required
-            />
+            <input [type]="mostrarSenha ? 'text' : 'password'" id="senha" name="senha" placeholder="Digite sua senha"
+              autocomplete="current-password" [(ngModel)]="senha" #senhaCampo="ngModel" [readonly]="enviando()"
+              [attr.aria-invalid]="
+                senhaCampo.invalid && senhaCampo.touched
+                  ? 'true'
+                  : null
+              " [attr.aria-describedby]="
+                mensagemErro() ? 'login-erro' : null
+              " maxlength="128" required />
 
-            <button
-              type="button"
-              class="botao-visualizar"
-              (click)="mostrarSenha = !mostrarSenha"
-              [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'"
-            >
+            <button type="button" class="botao-visualizar" (click)="mostrarSenha = !mostrarSenha"
+              [disabled]="enviando()" [attr.aria-label]="
+                mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'
+              " [attr.aria-pressed]="mostrarSenha" aria-controls="senha">
               @if (mostrarSenha) {
-                <svg lucideEyeOff [size]="21"></svg>
+              <svg lucideEyeOff [size]="21" aria-hidden="true"></svg>
               } @else {
-                <svg lucideEye [size]="21"></svg>
+              <svg lucideEye [size]="21" aria-hidden="true"></svg>
               }
             </button>
           </div>
         </div>
 
-        <button type="submit" class="botao-entrar">
-          Entrar
-        </button>
+        @if (mensagemErro()) {
+        <p id="login-erro" class="login-erro" role="alert">
+          {{ mensagemErro() }}
+        </p>
+        }
 
+        <button type="submit" class="botao-entrar" [disabled]="enviando()">
+          <span role="status" aria-live="polite">
+            {{ enviando() ? 'Entrando…' : 'Entrar' }}
+          </span>
+        </button>
       </form>
 
       <p class="login-rodape">
         Acesso exclusivo a usuários cadastrados.
       </p>
-
     </div>
   </section>
-
 </main>
