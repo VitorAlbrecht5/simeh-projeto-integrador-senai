@@ -1,4 +1,3 @@
-
 .login-container {
   display: flex;
   min-height: 100vh;
@@ -336,5 +335,57 @@
 
   .login-cabecalho p {
     font-size: 0.95rem;
+  }
+}
+
+/* Estados do formulário de acesso */
+
+:host {
+  display: block;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+.login-erro {
+  margin: 0 0 var(--espaco-md);
+  padding: var(--espaco-sm) var(--espaco-md);
+  border: 1px solid var(--cor-erro);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-secundaria-suave);
+  color: var(--cor-erro);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.campo input[aria-invalid='true'] {
+  border-color: var(--cor-erro);
+}
+
+.campo input[readonly] {
+  opacity: 0.75;
+}
+
+.botao-entrar:disabled,
+.botao-visualizar:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.botao-entrar:disabled:hover {
+  background-color: var(--cor-primaria);
+}
+
+.botao-visualizar:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 4px;
+  border-radius: var(--raio-pequeno);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .campo input,
+  .botao-entrar {
+    transition: none;
   }
 }

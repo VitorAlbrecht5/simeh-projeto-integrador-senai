@@ -505,3 +505,34 @@ a {
         animation: none;
     }
 }
+
+
+.perfil-foto {
+    object-fit: cover;
+    flex-shrink: 0;
+    background-color: var(--cor-primaria-suave);
+}
+
+.perfil-info {
+    min-width: 0;
+}
+
+.perfil-info span,
+.perfil-info small {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.perfil-opcao:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.perfil-erro {
+    margin: var(--espaco-sm);
+    color: var(--cor-erro);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}

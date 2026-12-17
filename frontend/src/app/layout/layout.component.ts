@@ -1,7 +1,8 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, computed, inject } from '@angular/core';
 import { LucideMenu, LucideChevronDown, LucideArrowLeftFromLine, LucideLayoutDashboard, LucidePill, LucideClipboardPen, LucideRotateCcwClock, LucideChartColumn, LucideUsers, LucideNetwork, LucideUserRoundCog, LucideLogOut } from '@lucide/angular';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
+import { AuthService, PerfilUsuario } from '../core/auth/auth.service';
 @Component({
   selector: 'app-layout',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, NgTemplateOutlet, LucideMenu, LucideChevronDown, LucideArrowLeftFromLine, LucideLayoutDashboard, LucidePill, LucideClipboardPen, LucideRotateCcwClock, LucideChartColumn, LucideUsers, LucideNetwork, LucideUserRoundCog, LucideLogOut],
@@ -9,6 +10,42 @@ import { NgTemplateOutlet } from '@angular/common';
   styleUrl: './layout.component.css',
 })
 export class LayoutComponent {
+  readonly auth = inject(AuthService);
+
+  readonly fotoPadrao = '/avatar-padrao.svg';
+  readonly usuario = this.auth.usuario;
+
+  readonly cargoExibido = computed(() => {
+    const usuario = this.usuario();
+
+    if (!usuario) return '';
+
+    const perfis: Record<PerfilUsuario, string> = {
+      ADMINISTRADOR_SISTEMA: 'Administrador do sistema',
+      RESPONSAVEL_ESTOQUE: 'Responsável pelo estoque',
+      FUNCIONARIO_ESTOQUE: 'Funcionário do estoque',
+      SOLICITANTE: 'Solicitante',
+    };
+
+    return usuario.cargo?.trim() || perfis[usuario.perfil];
+  });
+
+  usarFotoPadrao(evento: Event): void {
+    const imagem = evento.target;
+
+    if (
+      imagem instanceof HTMLImageElement &&
+      imagem.getAttribute('src') !== this.fotoPadrao
+    ) {
+      imagem.src = this.fotoPadrao;
+    }
+  }
+
+  sair(): void {
+    this.auth.sair();
+  }
+
+
   sidebarAberta = true;
   menuPerfilAberto = false;
 
