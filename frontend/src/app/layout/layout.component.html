@@ -26,15 +26,22 @@
       <span>Relatórios</span>
     </a>
 
+    @if (podeGerenciarUsuarios()) {
     <a routerLink="/usuarios" routerLinkActive="ativo" class="sidebar-item" title="Usuários">
       <svg lucideUsers [size]="18" aria-hidden="true"></svg>
+
       <span>Usuários</span>
     </a>
+    }
 
+    @if (podeGerenciarSetores()) {
     <a routerLink="/setores" routerLinkActive="ativo" class="sidebar-item" title="Setores">
       <svg lucideNetwork [size]="18" aria-hidden="true"></svg>
+
       <span>Setores</span>
     </a>
+    }
+
   </nav>
 </ng-template>
 

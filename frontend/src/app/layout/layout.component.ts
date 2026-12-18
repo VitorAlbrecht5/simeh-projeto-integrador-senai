@@ -3,6 +3,8 @@ import { LucideMenu, LucideChevronDown, LucideArrowLeftFromLine, LucideLayoutDas
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { AuthService, PerfilUsuario } from '../core/auth/auth.service';
+import { perfisGerenciaveis } from '../core/auth/perfis-acesso';
+
 @Component({
   selector: 'app-layout',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, NgTemplateOutlet, LucideMenu, LucideChevronDown, LucideArrowLeftFromLine, LucideLayoutDashboard, LucidePill, LucideClipboardPen, LucideRotateCcwClock, LucideChartColumn, LucideUsers, LucideNetwork, LucideUserRoundCog, LucideLogOut],
@@ -14,6 +16,13 @@ export class LayoutComponent {
 
   readonly fotoPadrao = '/avatar-padrao.svg';
   readonly usuario = this.auth.usuario;
+  readonly podeGerenciarUsuarios = computed(
+    () => perfisGerenciaveis(this.usuario()).length > 0,
+  );
+  readonly podeGerenciarSetores = computed(
+    () => this.usuario()?.perfil === 'ADMINISTRADOR_SISTEMA',
+  );
+
 
   readonly cargoExibido = computed(() => {
     const usuario = this.usuario();

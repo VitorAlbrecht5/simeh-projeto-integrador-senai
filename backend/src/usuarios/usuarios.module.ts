@@ -1,9 +1,9 @@
-/* eslint-disable prettier/prettier */
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { Usuario, UsuarioSchema } from './schemas/usuario.schema';
 import { SenhasService } from './senhas.service';
+import { UsuariosController } from './usuarios.controller';
 import { UsuariosService } from './usuarios.service';
 
 @Module({
@@ -15,9 +15,8 @@ import { UsuariosService } from './usuarios.service';
       },
     ]),
   ],
-
+  controllers: [UsuariosController],
   providers: [SenhasService, UsuariosService],
-
   exports: [SenhasService, UsuariosService],
 })
-export class UsuariosModule { }
+export class UsuariosModule {}

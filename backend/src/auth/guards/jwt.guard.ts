@@ -3,7 +3,7 @@ import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
-
+import { SessoesService } from '../sessoes.service';
 import { UsuariosService } from '../../usuarios/usuarios.service';
 import type { UsuarioPublico } from '../../usuarios/usuarios.service';
 import { ROTA_PUBLICA } from '../decorators/publica.decorator';
@@ -14,6 +14,7 @@ export class JwtGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly jwt: JwtService,
     private readonly usuarios: UsuariosService,
+    private readonly sessoes: SessoesService,
   ) {}
 
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
@@ -47,15 +48,19 @@ export class JwtGuard implements CanActivate {
 
     if (
       typeof payload.sub !== 'string' ||
+      typeof payload.sid !== 'string' ||
       typeof payload.exp !== 'number' ||
       typeof payload.iat !== 'number'
     ) {
       throw new UnauthorizedException('Acesso não autorizado.');
     }
 
-    const usuario = await this.usuarios.buscarAtivoPorId(payload.sub);
+    const [usuario, sessaoAtiva] = await Promise.all([
+      this.usuarios.buscarAtivoPorId(payload.sub),
+      this.sessoes.estaAtiva(payload.sid, payload.sub),
+    ]);
 
-    if (!usuario) {
+    if (!usuario || !sessaoAtiva) {
       throw new UnauthorizedException('Acesso não autorizado.');
     }
 

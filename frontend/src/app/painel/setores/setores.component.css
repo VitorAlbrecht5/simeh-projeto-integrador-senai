@@ -1,51 +1,184 @@
-.tabela-container {
-    width: 100%;
-    overflow-x: auto;
-    background-color: var(--cor-superficie);
-    border: 1px solid var(--cor-borda);
-    border-radius: var(--raio-padrao);
-}
-
 .tabela-setores {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
+  min-width: 42rem;
 }
 
-.tabela-setores th {
-    background-color: var(--cor-fundo);
-    color: var(--cor-texto);
-    font-weight: 600;
+.setor-nome {
+  min-width: 160px;
+  font-weight: 600;
 }
 
-.tabela-setores th,
-.tabela-setores td {
+.setor-descricao {
+  min-width: 220px;
+  max-width: 42rem;
+  overflow-wrap: anywhere;
+  color: var(--cor-texto-secundario);
+}
+
+.modal-setor,
+.modal-confirmacao {
+  height: auto;
+}
+
+.modal-setor {
+  width: min(38rem, calc(100% - 2rem));
+}
+
+.modal-confirmacao {
+  width: min(30rem, calc(100% - 2rem));
+}
+
+.modal-setor[open],
+.modal-confirmacao[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-padrao::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.modal-cabecalho,
+.modal-rodape {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-md);
+  padding: var(--espaco-md) var(--espaco-lg);
+  flex-shrink: 0;
+}
+
+.modal-cabecalho {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.modal-cabecalho h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.modal-fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.modal-fechar:hover {
+  background: var(--cor-fundo);
+}
+
+.modal-fechar:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.formulario-setor {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+}
+
+.modal-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-md);
+  padding: var(--espaco-lg);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal-corpo p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.modal-rodape {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.campo-setor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-sm);
+}
+
+.campo-setor label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.campo-setor input,
+.campo-setor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--espaco-sm) var(--espaco-md);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+.campo-setor textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.campo-setor input:focus-visible,
+.campo-setor textarea:focus-visible,
+.modal-fechar:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.campo-setor input[aria-invalid='true'] {
+  border-color: var(--cor-erro);
+}
+
+.opcional,
+.ajuda-campo {
+  color: var(--cor-texto-secundario);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+.campo-erro {
+  color: var(--cor-erro);
+  font-size: 0.8rem;
+}
+
+.formulario-erro {
+  padding: var(--espaco-sm) var(--espaco-md);
+  border: 1px solid var(--cor-erro);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-secundaria-suave);
+  color: var(--cor-erro);
+  font-size: 0.9rem;
+}
+
+.botao-perigo {
+  background: var(--cor-erro);
+}
+
+.botao-perigo:hover:not(:disabled) {
+  background: var(--cor-secundaria-hover);
+}
+
+@media (max-width: 600px) {
+  .modal-cabecalho,
+  .modal-rodape,
+  .modal-corpo {
     padding: var(--espaco-md);
-    border-bottom: 1px solid var(--cor-borda);
-}
-
-.tabela-setores tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.tabela-setores tbody tr:hover {
-    background-color: var(--cor-fundo);
-}
-
-.tabela-setores td:nth-child(2) {
-    color: var(--cor-texto-secundario);
-}
-
-.tabela-setores th:last-child,
-.tabela-setores td:last-child {
-    text-align: center;
-}
-
-.situacao-ativo {
-    display: inline-block;
-    padding: var(--espaco-xs) var(--espaco-md);
-    background-color: var(--cor-primaria-suave);
-    color: var(--cor-sucesso);
-    border-radius: var(--raio-padrao);
-    font-weight: 600;
+  }
 }

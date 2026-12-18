@@ -6,12 +6,14 @@ import { randomBytes } from 'node:crypto';
 
 import { SenhasService } from '../usuarios/senhas.service';
 import { UsuariosService } from '../usuarios/usuarios.service';
+import type { UsuarioDocument } from '../usuarios/schemas/usuario.schema';
 import { LoginDto } from './dto/login.dto';
+import type { SessaoDocument } from './schemas/sessao.schema';
+import { SessoesService } from './sessoes.service';
 
 @Injectable()
 export class AuthService implements OnModuleInit {
   private hashComparacao = '';
-
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
@@ -19,6 +21,7 @@ export class AuthService implements OnModuleInit {
     private readonly senhas: SenhasService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly sessoes: SessoesService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -27,10 +30,9 @@ export class AuthService implements OnModuleInit {
     );
   }
 
-  async login(dados: LoginDto) {
+  async login(dados: LoginDto, segredoAnterior?: string) {
     const usuario = await this.usuarios.buscarParaLogin(dados.email);
 
-    // Também verifica um hash quando o e-mail não existe.
     const hashSalvo = usuario?.senhaHash || this.hashComparacao;
 
     let senhaValida = false;
@@ -45,51 +47,64 @@ export class AuthService implements OnModuleInit {
       throw new UnauthorizedException('E-mail ou senha inválidos.');
     }
 
-    const accessToken = await this.jwt.signAsync({
-      sub: usuario._id.toString(),
-    });
+    await this.sessoes.revogar(segredoAnterior);
+
+    const { segredo, sessao } = await this.sessoes.criar(
+      usuario._id.toString(),
+    );
 
     return {
-      accessToken,
-      tokenType: 'Bearer',
-      expiresIn: Number(this.config.get<string>('JWT_TTL_SECONDS') ?? '900'),
-      usuario: this.usuarios.paraResposta(usuario),
+      segredo,
+      expiraEm: sessao.expiraEm,
+      resposta: await this.emitirAcesso(usuario, sessao),
     };
   }
 
-  async restaurarSessao(token: string) {
-    let payload: Record<string, unknown>;
+  async restaurarSessao(segredo: string) {
+    const sessao = await this.sessoes.obter(segredo);
 
-    try {
-      payload = await this.jwt.verifyAsync<Record<string, unknown>>(token);
-    } catch {
-      throw new UnauthorizedException('Sessão inválida ou expirada.');
-    }
-
-    if (
-      typeof payload.sub !== 'string' ||
-      typeof payload.exp !== 'number' ||
-      typeof payload.iat !== 'number'
-    ) {
-      throw new UnauthorizedException('Sessão inválida ou expirada.');
-    }
-
-    const usuario = await this.usuarios.buscarAtivoPorId(payload.sub);
+    const usuario = await this.usuarios.buscarAtivoPorId(
+      sessao.usuarioId.toString(),
+    );
 
     if (!usuario) {
       throw new UnauthorizedException('Sessão inválida ou expirada.');
     }
 
-    const expiresIn = Math.floor(payload.exp - Date.now() / 1000);
+    return this.emitirAcesso(usuario, sessao);
+  }
 
-    if (expiresIn < 1) {
+  async logout(segredo?: string): Promise<void> {
+    await this.sessoes.revogar(segredo);
+  }
+
+  private async emitirAcesso(usuario: UsuarioDocument, sessao: SessaoDocument) {
+    const restante = Math.floor(
+      (sessao.expiraEm.getTime() - Date.now()) / 1000,
+    );
+
+    if (restante < 1) {
       throw new UnauthorizedException('Sessão inválida ou expirada.');
     }
 
+    const expiresIn = Math.min(
+      Number(this.config.get<string>('JWT_TTL_SECONDS') ?? '900'),
+      restante,
+    );
+
+    const accessToken = await this.jwt.signAsync(
+      {
+        sub: usuario._id.toString(),
+        sid: sessao._id.toString(),
+      },
+      { expiresIn },
+    );
+
     return {
-      accessToken: token,
+      accessToken,
       tokenType: 'Bearer',
       expiresIn,
+      sessaoExpiraEm: sessao.expiraEm.toISOString(),
       usuario: this.usuarios.paraResposta(usuario),
     };
   }

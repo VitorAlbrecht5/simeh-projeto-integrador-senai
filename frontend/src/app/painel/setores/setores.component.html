@@ -1,51 +1,261 @@
 <section class="pagina">
     <header class="pagina-cabecalho">
         <h1 class="pagina-titulo">Setores</h1>
+
+        <div class="acoes-cabecalho">
+            <button type="button" class="botao-atualizar" (click)="carregar()" [disabled]="carregando() || salvando()">
+                {{ carregando() ? 'Atualizando…' : 'Atualizar lista' }}
+            </button>
+
+            <button type="button" class="botao-primario" (click)="abrirFormulario()" [disabled]="salvando()">
+                Novo setor
+            </button>
+        </div>
     </header>
 
-    <div class="pagina-conteudo">
+    <div class="pagina-conteudo" [attr.aria-busy]="carregando()">
+        @if (sucesso()) {
+        <p class="lista-sucesso" role="status">
+            {{ sucesso() }}
+        </p>
+        }
+
+        @if (erro()) {
+        <div class="lista-erro" role="alert">
+            <p>{{ erro() }}</p>
+
+            <button type="button" class="botao-atualizar" (click)="carregar()">
+                Tentar novamente
+            </button>
+        </div>
+        } @else {
         <div class="tabela-container">
-            <table class="tabela-setores">
+            <table class="tabela-padrao tabela-setores">
+                <caption class="texto-acessivel">
+                    Setores cadastrados no sistema
+                </caption>
+
                 <thead>
                     <tr>
-                        <th>Nome</th>
-                        <th>Descrição</th>
-                        <th>Situação</th>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Descrição</th>
+                        <th scope="col">Situação</th>
+                        <th scope="col">Ações</th>
                     </tr>
                 </thead>
 
                 <tbody>
+                    @if (carregando()) {
                     <tr>
-                        <td>Enfermagem</td>
-                        <td>Setor de cuidados e assistência de enfermagem.</td>
-                        <td><span class="situacao-ativo">Ativo</span></td>
+                        <td colspan="4" class="tabela-vazia" role="status">
+                            Carregando setores…
+                        </td>
                     </tr>
+                    } @else {
+                    @for (setor of setores(); track setor.id) {
+                    <tr>
+                        <td class="setor-nome">
+                            {{ setor.nome }}
+                        </td>
 
-                    <tr>
-                        <td>Pronto Atendimento</td>
-                        <td>Setor de atendimento inicial de urgências.</td>
-                        <td><span class="situacao-ativo">Ativo</span></td>
-                    </tr>
+                        <td class="setor-descricao">
+                            {{ setor.descricao || '—' }}
+                        </td>
 
-                    <tr>
-                        <td>UTI</td>
-                        <td>Unidade de terapia intensiva.</td>
-                        <td><span class="situacao-ativo">Ativo</span></td>
-                    </tr>
+                        <td>
+                            <span class="badge-situacao" [class.ativo]="setor.ativo" [class.inativo]="!setor.ativo">
+                                {{ setor.ativo ? 'Ativo' : 'Inativo' }}
+                            </span>
+                        </td>
 
-                    <tr>
-                        <td>Centro Cirúrgico</td>
-                        <td>Setor destinado à realização de procedimentos cirúrgicos.</td>
-                        <td><span class="situacao-ativo">Ativo</span></td>
-                    </tr>
+                        <td>
+                            <div class="acoes-tabela">
+                                <button type="button" class="botao-tabela" (click)="abrirFormulario(setor)"
+                                    [disabled]="salvando()" [attr.aria-label]="'Editar setor ' + setor.nome">
+                                    Editar
+                                </button>
 
-                    <tr>
-                        <td>Administração</td>
-                        <td>Setor responsável pelas atividades administrativas.</td>
-                        <td><span class="situacao-ativo">Ativo</span></td>
+                                <button type="button" class="botao-tabela" [class.perigo]="setor.ativo"
+                                    (click)="pedirAlteracaoSituacao(setor)" [disabled]="salvando()" [attr.aria-label]="
+                          (setor.ativo ? 'Desativar setor ' : 'Ativar setor ') +
+                          setor.nome
+                        ">
+                                    {{ setor.ativo ? 'Desativar' : 'Ativar' }}
+                                </button>
+                            </div>
+                        </td>
                     </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="4" class="tabela-vazia">
+                            Nenhum setor cadastrado.
+                        </td>
+                    </tr>
+                    }
+                    }
                 </tbody>
             </table>
         </div>
+
+        @if (!carregando() && total() > 0) {
+        <footer class="lista-rodape">
+            <p role="status">
+                {{ primeiro() }}–{{ ultimo() }} de {{ total() }}
+                {{ total() === 1 ? 'setor' : 'setores' }}
+            </p>
+
+            <nav class="paginacao" aria-label="Paginação dos setores">
+                <button type="button" class="botao-atualizar" (click)="mudarPagina(pagina() - 1)"
+                    [disabled]="pagina() === 1 || salvando()">
+                    Anterior
+                </button>
+
+                <span>
+                    Página {{ pagina() }} de {{ totalPaginas() }}
+                </span>
+
+                <button type="button" class="botao-atualizar" (click)="mudarPagina(pagina() + 1)"
+                    [disabled]="pagina() === totalPaginas() || salvando()">
+                    Próxima
+                </button>
+            </nav>
+        </footer>
+        }
+        }
     </div>
 </section>
+
+<dialog #modalFormulario class="modal-padrao modal-setor" aria-labelledby="titulo-formulario-setor"
+    (cancel)="fecharFormulario($event)">
+    <header class="modal-cabecalho">
+        <h2 id="titulo-formulario-setor">
+            {{ emEdicao() ? 'Editar setor' : 'Novo setor' }}
+        </h2>
+
+        <button type="button" class="modal-fechar" (click)="fecharFormulario()" [disabled]="salvando()"
+            aria-label="Fechar formulário">
+            ×
+        </button>
+    </header>
+
+    <form class="formulario-setor" [formGroup]="formulario" (ngSubmit)="salvar()" [attr.aria-busy]="salvando()"
+        novalidate>
+        <div class="modal-corpo">
+            @if (erroModal()) {
+            <p class="formulario-erro" role="alert">
+                {{ erroModal() }}
+            </p>
+            }
+
+            <div class="campo-setor">
+                <label for="setor-nome">
+                    Nome <span aria-hidden="true">*</span>
+                </label>
+
+                <input id="setor-nome" formControlName="nome" maxlength="100" autocomplete="off" autofocus
+                    [readOnly]="salvando()" [attr.aria-invalid]="
+            formulario.controls.nome.touched &&
+            formulario.controls.nome.invalid
+              ? 'true'
+              : null
+          " [attr.aria-describedby]="
+            formulario.controls.nome.touched &&
+            formulario.controls.nome.invalid
+              ? 'erro-nome-setor'
+              : null
+          " />
+
+                @if (
+                formulario.controls.nome.touched &&
+                formulario.controls.nome.invalid
+                ) {
+                <small class="campo-erro" id="erro-nome-setor">
+                    Informe um nome com 2 a 100 caracteres.
+                </small>
+                }
+            </div>
+
+            <div class="campo-setor">
+                <label for="setor-descricao">
+                    Descrição
+                    <span class="opcional">(opcional)</span>
+                </label>
+
+                <textarea id="setor-descricao" formControlName="descricao" rows="4" maxlength="300"
+                    [readOnly]="salvando()" aria-describedby="ajuda-descricao-setor"></textarea>
+
+                <small id="ajuda-descricao-setor" class="ajuda-campo">
+                    Até 300 caracteres.
+                </small>
+            </div>
+        </div>
+
+        <footer class="modal-rodape">
+            <button type="button" class="botao-atualizar" (click)="fecharFormulario()" [disabled]="salvando()">
+                Cancelar
+            </button>
+
+            <button type="submit" class="botao-primario" [disabled]="salvando()">
+                {{
+                salvando()
+                ? 'Salvando…'
+                : emEdicao()
+                ? 'Salvar alterações'
+                : 'Cadastrar setor'
+                }}
+            </button>
+        </footer>
+    </form>
+</dialog>
+
+<dialog #modalConfirmacao class="modal-padrao modal-confirmacao" aria-labelledby="titulo-situacao-setor"
+    (cancel)="fecharConfirmacao($event)">
+    <header class="modal-cabecalho">
+        <h2 id="titulo-situacao-setor">
+            {{ emConfirmacao()?.ativo ? 'Desativar setor' : 'Ativar setor' }}
+        </h2>
+
+        <button type="button" class="modal-fechar" (click)="fecharConfirmacao()" [disabled]="salvando()"
+            aria-label="Fechar confirmação">
+            ×
+        </button>
+    </header>
+
+    <div class="modal-corpo">
+        @if (erroConfirmacao()) {
+        <p class="formulario-erro" role="alert">
+            {{ erroConfirmacao() }}
+        </p>
+        }
+
+        <p>
+            Deseja {{ emConfirmacao()?.ativo ? 'desativar' : 'ativar' }}
+            o setor <strong>{{ emConfirmacao()?.nome }}</strong>?
+        </p>
+
+        <p class="ajuda-campo">
+            {{
+            emConfirmacao()?.ativo
+            ? 'O setor deixará de aparecer na seleção de setores ativos. Os registros existentes serão preservados.'
+            : 'O setor voltará a aparecer na seleção de setores ativos.'
+            }}
+        </p>
+    </div>
+
+    <footer class="modal-rodape">
+        <button type="button" class="botao-atualizar" (click)="fecharConfirmacao()" [disabled]="salvando()">
+            Cancelar
+        </button>
+
+        <button type="button" class="botao-primario" [class.botao-perigo]="emConfirmacao()?.ativo"
+            (click)="confirmarSituacao()" [disabled]="salvando()">
+            {{
+            salvando()
+            ? 'Salvando…'
+            : emConfirmacao()?.ativo
+            ? 'Desativar setor'
+            : 'Ativar setor'
+            }}
+        </button>
+    </footer>
+</dialog>

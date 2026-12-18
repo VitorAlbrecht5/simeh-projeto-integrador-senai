@@ -8,14 +8,14 @@ import {
 
 import { LayoutComponent } from './layout/layout.component';
 import { LoginComponent } from './login/login.component';
-
+import { usuariosGuard } from './core/auth/usuarios.guard';
 import { InicioComponent } from './painel/inicio/inicio.component';
 import { EstoqueComponent } from './painel/estoque/estoque.component';
 import { SolicitacoesComponent } from './painel/solicitacoes/solicitacoes.component';
 import { HistoricoComponent } from './painel/historico/historico.component';
 import { RelatoriosComponent } from './painel/relatorios/relatorios.component';
 import { UsuariosComponent } from './painel/usuarios/usuarios.component';
-import { SetoresComponent } from './painel/setores/setores.component';
+import { administradorGuard } from './core/auth/administrador.guard';
 
 export const routes: Routes = [
   {
@@ -57,10 +57,14 @@ export const routes: Routes = [
       {
         path: 'usuarios',
         component: UsuariosComponent,
+        canActivate: [usuariosGuard],
       },
       {
         path: 'setores',
-        component: SetoresComponent,
+        canActivate: [administradorGuard],
+        loadComponent: () =>
+          import('./painel/setores/setores.component')
+            .then((modulo) => modulo.SetoresComponent),
       },
     ],
   },

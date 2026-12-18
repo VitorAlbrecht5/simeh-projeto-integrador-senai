@@ -1,71 +1,89 @@
-
-
 import { DOCUMENT } from '@angular/common';
 import {
-    HttpErrorResponse,
-    HttpInterceptorFn,
+  HttpErrorResponse,
+  HttpInterceptorFn,
 } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, throwError } from 'rxjs';
+import {
+  catchError,
+  switchMap,
+  throwError,
+} from 'rxjs';
 
 import { API_URL } from '../config/api.config';
 import { AuthService } from './auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (
-    requisicao,
-    next,
+  requisicao,
+  next,
 ) => {
-    const documento = inject(DOCUMENT);
+  const api = new URL(API_URL);
 
-    const api = new URL(API_URL);
-    const destino = new URL(requisicao.url, documento.baseURI);
+  const destino = new URL(
+    requisicao.url,
+    inject(DOCUMENT).baseURI,
+  );
 
-    const pertenceApi =
-        destino.origin === api.origin &&
-        (
-            destino.pathname === api.pathname ||
-            destino.pathname.startsWith(`${api.pathname}/`)
-        );
-
-    const rotaDeSessao = ['login', 'sessao', 'logout'].some(
-        (rota) => destino.pathname === `${api.pathname}/auth/${rota}`,
+  const pertenceApi =
+    destino.origin === api.origin &&
+    (
+      destino.pathname === api.pathname ||
+      destino.pathname.startsWith(`${api.pathname}/`)
     );
 
-    if (!pertenceApi || rotaDeSessao) {
-        return next(requisicao);
-    }
+  const sessao = ['login', 'sessao', 'logout'].some(
+    (rota) =>
+      destino.pathname ===
+      `${api.pathname}/auth/${rota}`,
+  );
 
-    const auth = inject(AuthService);
-    const token = auth.obterToken();
+  if (!pertenceApi || sessao) {
+    return next(requisicao);
+  }
 
-    if (!token && auth.usuario()) {
-        auth.encerrarAcesso();
+  const auth = inject(AuthService);
+  const usuarioId = auth.usuario()?.id;
 
-        return throwError(
-            () => new HttpErrorResponse({ status: 401 }),
-        );
-    }
+  const comToken = (token: string) =>
+    requisicao.clone({
+      setHeaders: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-    const requisicaoAutenticada = token
-        ? requisicao.clone({
-            setHeaders: {
-                Authorization: `Bearer ${token}`,
-            },
-        })
-        : requisicao;
-
-    return next(requisicaoAutenticada).pipe(
+  return auth.tokenParaRequisicao().pipe(
+    switchMap((token) =>
+      next(comToken(token)).pipe(
         catchError((erro: unknown) => {
-            if (
-                erro instanceof HttpErrorResponse &&
-                erro.status === 401 &&
-                token &&
-                auth.token() === token
-            ) {
-                auth.encerrarAcesso();
-            }
-
+          if (
+            !(erro instanceof HttpErrorResponse) ||
+            erro.status !== 401 ||
+            auth.usuario()?.id !== usuarioId
+          ) {
             return throwError(() => erro);
+          }
+
+          return auth
+            .tokenParaRequisicao(
+              auth.token() === token,
+            )
+            .pipe(
+              switchMap((novo) =>
+                next(comToken(novo)),
+              ),
+              catchError((falha: unknown) => {
+                if (
+                  falha instanceof HttpErrorResponse &&
+                  falha.status === 401
+                ) {
+                  auth.encerrarAcesso();
+                }
+
+                return throwError(() => falha);
+              }),
+            );
         }),
-    );
+      ),
+    ),
+  );
 };

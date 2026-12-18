@@ -41,14 +41,17 @@ export class AuthController {
   ) {
     this.validarCliente(requisicao);
 
-    const resultado = await this.auth.login(dados);
+    const resultado = await this.auth.login(
+      dados,
+      this.obterCookie(requisicao),
+    );
 
-    resposta.cookie(COOKIE_SESSAO, resultado.accessToken, {
+    resposta.cookie(COOKIE_SESSAO, resultado.segredo, {
       ...this.opcoesCookie(),
-      maxAge: resultado.expiresIn * 1000,
+      maxAge: Math.max(0, resultado.expiraEm.getTime() - Date.now()),
     });
 
-    return resultado;
+    return resultado.resposta;
   }
 
   @Publica()
@@ -83,11 +86,13 @@ export class AuthController {
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   @Header('Cache-Control', 'no-store')
-  logout(
+  async logout(
     @Req() requisicao: Request,
     @Res({ passthrough: true }) resposta: Response,
-  ): void {
+  ): Promise<void> {
     this.validarCliente(requisicao);
+
+    await this.auth.logout(this.obterCookie(requisicao));
 
     resposta.clearCookie(COOKIE_SESSAO, this.opcoesCookie());
   }
@@ -121,5 +126,13 @@ export class AuthController {
       sameSite: 'strict',
       path: '/api/auth',
     };
+  }
+
+  private obterCookie(requisicao: Request): string | undefined {
+    const cookies = requisicao.cookies as Record<string, unknown> | undefined;
+
+    const valor = cookies?.[COOKIE_SESSAO];
+
+    return typeof valor === 'string' ? valor : undefined;
   }
 }

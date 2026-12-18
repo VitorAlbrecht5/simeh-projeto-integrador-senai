@@ -1,213 +1,123 @@
-import { Component, HostListener } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { LucidePlus, LucideX } from '@lucide/angular';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize, Subscription } from 'rxjs';
 
-export type SituacaoUsuario = 'Ativo' | 'Inativo';
-export type PerfilAcesso =
-  | 'Administrador do Sistema'
-  | 'Responsável pelo Estoque'
-  | 'Funcionário do Estoque'
-  | 'Solicitante';
-
-export interface UsuarioItem {
-  id: number;
-  nome: string;
-  email: string;
-  cargo: string;
-  setor: string;
-  perfilAcesso: PerfilAcesso;
-  situacao: SituacaoUsuario;
-  fotoUrl: string | null;
-}
+import { NOMES_PERFIS } from '../../core/auth/perfis-acesso';
+import { UsuariosService } from '../../core/usuarios/usuarios.service';
+import type { UsuarioListado } from '../../core/usuarios/usuarios.service';
 
 @Component({
   selector: 'app-usuarios',
-  imports: [FormsModule, LucidePlus, LucideX],
+  imports: [],
   templateUrl: './usuarios.component.html',
-  styleUrl: './usuarios.component.css',
+  styleUrls: [
+    '../../shared/listagem-padrao.css',
+    './usuarios.component.css',
+  ],
+
 })
-export class UsuariosComponent {
-  readonly setoresSistema: string[] = [
-    'UTI',
-    'Farmácia',
-    'Administração',
-    'Pronto Atendimento',
-    'Enfermaria',
-  ];
+export class UsuariosComponent implements OnInit {
+  private readonly servico = inject(UsuariosService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  readonly perfisAcesso: PerfilAcesso[] = [
-    'Administrador do Sistema',
-    'Responsável pelo Estoque',
-    'Funcionário do Estoque',
-    'Solicitante',
-  ];
+  private pedido: Subscription | null = null;
 
-  readonly imagemPadraoUrl =
-    'data:image/svg+xml;utf8,' +
-    encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-        <circle cx="32" cy="32" r="32" fill="#e5e7eb"/>
-        <circle cx="32" cy="24" r="11" fill="#9ca3af"/>
-        <path d="M12 54c3.5-9.5 11.5-15 20-15s16.5 5.5 20 15" fill="#9ca3af"/>
-      </svg>`
-    );
+  readonly usuarios = signal<UsuarioListado[]>([]);
+  readonly carregando = signal(false);
+  readonly erro = signal('');
+  readonly pagina = signal(1);
+  readonly total = signal(0);
 
-  usuarios: UsuarioItem[] = [
-    {
-      id: 1,
-      nome: 'Maria Silva',
-      email: 'maria@example.com',
-      cargo: 'Enfermeira',
-      setor: 'UTI',
-      perfilAcesso: 'Solicitante',
-      situacao: 'Ativo',
-      fotoUrl: null,
-    },
-    {
-      id: 2,
-      nome: 'João Oliveira',
-      email: 'joao@example.com',
-      cargo: 'Auxiliar de estoque',
-      setor: 'Farmácia',
-      perfilAcesso: 'Funcionário do Estoque',
-      situacao: 'Ativo',
-      fotoUrl: null,
-    },
-    {
-      id: 3,
-      nome: 'Carlos Mendes',
-      email: 'carlos@example.com',
-      cargo: 'Farmacêutico',
-      setor: 'Farmácia',
-      perfilAcesso: 'Responsável pelo Estoque',
-      situacao: 'Ativo',
-      fotoUrl: null,
-    },
-    {
-      id: 4,
-      nome: 'Ana Costa',
-      email: 'ana@example.com',
-      cargo: 'Assistente administrativa',
-      setor: 'Administração',
-      perfilAcesso: 'Solicitante',
-      situacao: 'Inativo',
-      fotoUrl: null,
-    },
-  ];
+  readonly limite = 20;
+  readonly nomesPerfis = NOMES_PERFIS;
+  readonly fotoPadrao = '/avatar-padrao.svg';
 
-  modalAberto = false;
-  errosFormulario: string[] = [];
+  readonly totalPaginas = computed(() =>
+    Math.max(1, Math.ceil(this.total() / this.limite)),
+  );
 
-  formFotoPreview: string | null = null;
-  formNome = '';
-  formEmail = '';
-  formCargo = '';
-  formSetor = this.setoresSistema[0];
-  formPerfilAcesso: PerfilAcesso = 'Solicitante';
-  formSituacao: SituacaoUsuario = 'Ativo';
+  readonly primeiro = computed(() =>
+    this.total()
+      ? (this.pagina() - 1) * this.limite + 1
+      : 0,
+  );
 
-  @HostListener('document:keydown.escape')
-  fecharComEsc(): void {
-    if (this.modalAberto) {
-      this.fecharModal();
-    }
+  readonly ultimo = computed(() =>
+    Math.min(this.pagina() * this.limite, this.total()),
+  );
+
+  ngOnInit(): void {
+    this.carregar();
   }
 
-  abrirModalNovoUsuario(): void {
-    this.formFotoPreview = null;
-    this.formNome = '';
-    this.formEmail = '';
-    this.formCargo = '';
-    this.formSetor = this.setoresSistema[0];
-    this.formPerfilAcesso = 'Solicitante';
-    this.formSituacao = 'Ativo';
-    this.errosFormulario = [];
-    this.modalAberto = true;
+  carregar(pagina = this.pagina()): void {
+    this.pedido?.unsubscribe();
+
+    this.carregando.set(true);
+    this.erro.set('');
+
+    this.pedido = this.servico
+      .listar(pagina, this.limite)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.carregando.set(false)),
+      )
+      .subscribe({
+        next: (resposta) => {
+          const ultimaPagina = Math.max(
+            1,
+            Math.ceil(resposta.total / this.limite),
+          );
+
+          if (resposta.pagina > ultimaPagina) {
+            this.carregar(ultimaPagina);
+            return;
+          }
+
+          this.usuarios.set(resposta.itens);
+          this.total.set(resposta.total);
+          this.pagina.set(resposta.pagina);
+        },
+        error: (erro: unknown) => {
+          this.usuarios.set([]);
+          this.total.set(0);
+
+          this.erro.set(
+            erro instanceof HttpErrorResponse &&
+              erro.status === 403
+              ? 'Você não tem permissão para consultar os usuários.'
+              : 'Não foi possível carregar os usuários. Tente novamente.',
+          );
+        },
+      });
   }
 
-  fecharModal(): void {
-    this.modalAberto = false;
-    this.errosFormulario = [];
-  }
-
-  aoSelecionarImagem(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const arquivo = input.files?.[0];
-    if (!arquivo) {
-      return;
-    }
-
-    const leitor = new FileReader();
-    leitor.onload = () => {
-      this.formFotoPreview =
-        typeof leitor.result === 'string' ? leitor.result : this.imagemPadraoUrl;
-    };
-    leitor.readAsDataURL(arquivo);
-    input.value = '';
-  }
-
-  cadastrarUsuario(): void {
-    const erros: string[] = [];
-    const nomeLimpo = this.formNome.trim();
-    const emailLimpo = this.formEmail.trim().toLowerCase();
-    const cargoLimpo = this.formCargo.trim();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!nomeLimpo) {
-      erros.push('Informe o nome do usuário.');
-    }
-
-    if (!emailLimpo) {
-      erros.push('Informe o e-mail do usuário.');
-    } else if (!emailRegex.test(emailLimpo)) {
-      erros.push('Informe um e-mail em formato válido.');
-    } else if (
-      this.usuarios.some((u) => u.email.trim().toLowerCase() === emailLimpo)
+  mudarPagina(pagina: number): void {
+    if (
+      !this.carregando() &&
+      pagina >= 1 &&
+      pagina <= this.totalPaginas()
     ) {
-      erros.push('Já existe um usuário cadastrado com este e-mail.');
+      this.carregar(pagina);
     }
-
-    if (!this.setoresSistema.includes(this.formSetor)) {
-      erros.push('Selecione um setor válido.');
-    }
-
-    if (!this.perfisAcesso.includes(this.formPerfilAcesso)) {
-      erros.push('Selecione um perfil de acesso válido.');
-    }
-
-    if (erros.length > 0) {
-      this.errosFormulario = erros;
-      return;
-    }
-
-    const novoId =
-      this.usuarios.length > 0
-        ? Math.max(...this.usuarios.map((u) => u.id)) + 1
-        : 1;
-
-    const novoUsuario: UsuarioItem = {
-      id: novoId,
-      nome: nomeLimpo,
-      email: emailLimpo,
-      cargo: cargoLimpo,
-      setor: this.formSetor,
-      perfilAcesso: this.formPerfilAcesso,
-      situacao: this.formSituacao,
-      fotoUrl: this.formFotoPreview || this.imagemPadraoUrl,
-    };
-
-    this.usuarios = [...this.usuarios, novoUsuario];
-    this.fecharModal();
   }
 
-  obterIniciais(nome: string): string {
-    const partes = nome.trim().split(/\s+/).filter(Boolean);
-    if (partes.length === 0) {
-      return '';
+  usarFotoPadrao(evento: Event): void {
+    const imagem = evento.target;
+
+    if (
+      imagem instanceof HTMLImageElement &&
+      imagem.getAttribute('src') !== this.fotoPadrao
+    ) {
+      imagem.src = this.fotoPadrao;
     }
-    if (partes.length === 1) {
-      return partes[0].slice(0, 2).toUpperCase();
-    }
-    return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
   }
 }
